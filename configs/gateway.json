@@ -1,0 +1,8 @@
+{
+  "runtime": "/run/voicekit",
+  "api": {
+    "gateway": "http://127.0.0.1:18790",
+    "max_inflight": 1,
+    "share_group": false
+  }
+}

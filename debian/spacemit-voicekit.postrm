@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ]; then
+    rm -f /etc/voicekit/voicekit.json
+    rmdir /etc/voicekit 2>/dev/null || true
+fi
+
+#DEBHELPER#

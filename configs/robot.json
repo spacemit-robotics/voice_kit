@@ -1,0 +1,14 @@
+{
+  "runtime": "/run/voicekit",
+  "group": "voicekit",
+  "users": {"omni-agent": "controller"},
+  "audio": {
+    "sample_rate": 16000,
+    "wake": "kws",
+    "kws": {"model_dir": "/var/lib/voicekit/.cache/models/kws/xiaojin-v1"},
+    "vad": {"model": "silero"},
+    "asr": {"model": "sensevoice"},
+    "tts": {"model": "matcha_zh_en"}
+  },
+  "api": {"gateway": "http://127.0.0.1:18790", "max_inflight": 1, "share_group": false}
+}

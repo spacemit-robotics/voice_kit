@@ -1,0 +1,15 @@
+{
+  "runtime": "/run/voicekit",
+  "api": {
+    "local": {
+      "asr": {"model": "sensevoice"},
+      "vad": {"model": "silero"},
+      "kws": {"model": "xiaojin"},
+      "tts": {"model": "matcha_zh_en"},
+      "voiceprint": {"model": "campplus", "database": "/var/lib/voicekit/speakers.db"}
+    },
+    "voiceprint_write": true,
+    "max_inflight": 1,
+    "share_group": false
+  }
+}

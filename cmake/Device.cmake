@@ -1,0 +1,40 @@
+if(WEBRTC_DIR AND WEBRTC_BUILD_DIR)
+    set(WEBRTC_LIB "${WEBRTC_BUILD_DIR}/webrtc/modules/audio_processing/libwebrtc-audio-processing-2${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    set(WEBRTC_INCLUDE_DIRS "${WEBRTC_DIR}" "${WEBRTC_DIR}/webrtc" "${WEBRTC_BUILD_DIR}"
+        "${WEBRTC_BUILD_DIR}/webrtc" "${WEBRTC_DIR}/subprojects/abseil-cpp-20240722.0")
+else()
+    include("${CMAKE_CURRENT_LIST_DIR}/webrtc_audio_processing.cmake")
+endif()
+find_path(VK_AUDIO_INCLUDE audio_duplex.hpp PATH_SUFFIXES audio REQUIRED)
+vk_library(device src/device/session.cpp src/device/aec_duplex_processor.cpp
+    src/device/echo_null_beamformer.cpp src/device/wake_text_filter.cpp src/device/speech_split.cpp
+    src/device/hid_wake_listener.cpp src/device/kws_wake_listener.cpp)
+if(TARGET webrtc_ap_ep)
+    add_dependencies(voicekit_device webrtc_ap_ep)
+endif()
+target_compile_definitions(voicekit_device PUBLIC VK_DEVICE)
+target_include_directories(voicekit_device SYSTEM PRIVATE ${WEBRTC_INCLUDE_DIRS} "${VK_AUDIO_INCLUDE}" "${VK_kws_HEADERS}")
+target_link_libraries(voicekit_device PUBLIC VoiceKit::core PRIVATE "${WEBRTC_LIB}" "${VK_kws_LIB}" "${VK_onnxruntime_LIB}")
+if(VOICEKIT_DOA)
+    find_path(VK_DOA_HEADERS doa_service.h PATH_SUFFIXES doa REQUIRED)
+    find_library(VK_DOA_LIB NAMES sound_locator doa REQUIRED)
+    target_sources(voicekit_device PRIVATE src/device/doa_runtime.cpp)
+    target_compile_definitions(voicekit_device PRIVATE VK_DOA)
+    target_include_directories(voicekit_device SYSTEM PRIVATE "${VK_DOA_HEADERS}")
+    target_link_libraries(voicekit_device PRIVATE "${VK_DOA_LIB}")
+endif()
+# The SDK stages both PortAudio variants. The unversioned shared object
+# is private to that staging tree and is not installed by the VoiceKit DEB.
+find_library(VK_portaudio_LIB NAMES libportaudio.a
+    PATHS ${CMAKE_PREFIX_PATH} ENV SROBOTIS_OUTPUT_STAGING
+    PATH_SUFFIXES lib NO_DEFAULT_PATH)
+foreach(lib spacemit_audio audio_resampler portaudio asound samplerate)
+    find_library(VK_${lib}_LIB NAMES ${lib} lib${lib}.so.2 lib${lib}.so.0 REQUIRED)
+    target_link_libraries(voicekit_device PRIVATE "${VK_${lib}_LIB}")
+endforeach()
+target_link_libraries(voicekit_device PRIVATE "${VK_fftw3f_LIB}" PkgConfig::SNDFILE)
+if(UNIX AND NOT APPLE)
+    target_link_options(voicekit_device PRIVATE -Wl,-z,defs -Wl,--exclude-libs,ALL)
+    install(FILES "${WEBRTC_LIB}.1" DESTINATION "${CMAKE_INSTALL_LIBDIR}/voicekit" COMPONENT runtime)
+    set_property(TARGET voicekit_device APPEND PROPERTY INSTALL_RPATH "$ORIGIN/voicekit")
+endif()

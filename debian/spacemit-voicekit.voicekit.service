@@ -1,0 +1,25 @@
+[Unit]
+Description=VoiceKit local voice service
+After=sound.target
+
+[Service]
+Type=simple
+User=voicekit
+Group=voicekit
+SupplementaryGroups=audio
+RuntimeDirectory=voicekit
+RuntimeDirectoryMode=0750
+StateDirectory=voicekit
+Environment=HOME=/var/lib/voicekit
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/var/lib/voicekit
+ExecStart=/usr/bin/voicekitd --config /etc/voicekit/voicekit.json
+KillMode=mixed
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>voicekit</name>
+  <version>0.2.5</version>
+  <description>VoiceKit embedded C++ speech SDK and local service</description>
+  <depend>audio</depend>
+  <depend>asr</depend>
+  <depend>tts</depend>
+  <depend>vad</depend>
+  <depend>kws</depend>
+  <depend>voiceprint</depend>
+  <system_depend check="pkg-config --exists portaudio-2.0">portaudio19-dev</system_depend>
+  <system_depend check="pkg-config --exists sndfile">libsndfile1-dev</system_depend>
+  <system_depend check="pkg-config --exists fftw3f">libfftw3-dev</system_depend>
+  <system_depend check="pkg-config --exists libcurl">libcurl4-openssl-dev</system_depend>
+  <system_depend check="test -f /usr/include/nlohmann/json.hpp || pkg-config --exists nlohmann_json">nlohmann-json3-dev</system_depend>
+  <system_depend arch="riscv64">llama.cpp-tools-spacemit</system_depend>
+  <system_depend>meson</system_depend>
+  <system_depend>ninja-build</system_depend>
+  <system_depend>libsamplerate0-dev</system_depend>
+  <system_depend>libasound2-dev</system_depend>
+  <system_depend>python3-httpx</system_depend>
+  <system_depend>python3-starlette</system_depend>
+  <system_depend>python3-uvicorn</system_depend>
+  <system_depend>python3-websockets</system_depend>
+  <system_depend>python3-python-multipart</system_depend>
+
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>
