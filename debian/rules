@@ -1,0 +1,28 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+# Build the same six native components as the standalone build unless the
+# caller provided a prepared Robotics staging prefix.
+deps := $(CURDIR)/debian/.debhelper/voicekit
+sdk := $(or $(VOICEKIT_SDK_PREFIX),$(SROBOTIS_OUTPUT_STAGING),$(deps)/sdk)
+export CMAKE_BUILD_PARALLEL_LEVEL ?= $(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),4)
+
+%:
+	dh $@ --buildsystem=cmake
+
+override_dh_auto_configure:
+ifeq ($(sdk),$(deps)/sdk)
+	./scripts/prepare-sdk.sh "$(deps)"
+endif
+	dh_auto_configure -- -DVOICEKIT_NATIVE=ON -DVOICEKIT_DEVICE=ON \
+		-DCMAKE_PREFIX_PATH="$(abspath $(sdk))" -DBUILD_TESTING=ON
+
+override_dh_installsystemd:
+	dh_installsystemd --name=voicekit
+
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/spacemit-voicekit/usr/lib/$(DEB_HOST_MULTIARCH)/voicekit

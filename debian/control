@@ -1,0 +1,27 @@
+Source: spacemit-voicekit
+Section: sound
+Priority: optional
+Maintainer: SpaceMiT Robotics <robot_team@spacemit.com>
+Build-Depends: debhelper-compat (= 13),
+ cmake (>= 3.18), pkgconf, git, ca-certificates, curl, meson, ninja-build,
+ libasound2-dev, libsamplerate0-dev, libsndfile1-dev, libfftw3-dev,
+ libcurl4-openssl-dev, nlohmann-json3-dev, portaudio19-dev,
+ spacemit-onnxruntime, llama.cpp-tools-spacemit, python3
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/spacemit-robotics/voice_kit
+
+Package: spacemit-voicekit
+Architecture: riscv64
+Depends: ${misc:Depends}, ${shlibs:Depends}, adduser, espeak-ng,
+ nlohmann-json3-dev, python3 (>= 3.11), python3-httpx, python3-starlette,
+ python3-uvicorn, python3-websockets, python3-python-multipart
+Conflicts: libvoicekit0, libvoicekit-dev, voicekit-cli, voicekitd
+Replaces: libvoicekit0, libvoicekit-dev, voicekit-cli, voicekitd
+Description: SpaceMiT speech SDK and local voice service for K3
+ Provides native speech inference, duplex audio and Unix socket clients
+ for shared access to speech recognition, synthesis, keyword spotting,
+ voice activity detection and speaker identification.
+ .
+ Includes the C++ headers, shared libraries, CMake configuration,
+ voicekit-cli and voicekitd. Model weights are obtained separately.

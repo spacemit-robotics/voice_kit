@@ -1,0 +1,14 @@
+/build*/
+*.so
+*.o
+*.onnx
+*.deb
+*.pyc
+__pycache__/
+.cache/
+/obj-*/
+/debian/.debhelper/
+/debian/spacemit-voicekit/
+/debian/*debhelper*
+/debian/*.substvars
+/debian/files

@@ -1,0 +1,5 @@
+spacemit-voicekit (0.2.5) resolute-customization; urgency=medium
+
+  * Ship the native SDK, command line tools and daemon in a single package.
+
+ -- SpaceMiT Robotics <robot_team@spacemit.com>  Fri, 18 Dec 2026 20:54:07 +0800

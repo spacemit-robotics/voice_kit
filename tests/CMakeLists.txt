@@ -1,0 +1,41 @@
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+foreach(name voice_bus speech_split byte_slip_detector peak_limiter echo_null broker wake_ack)
+    add_executable(${name}_test ${name}_test.cpp)
+    target_include_directories(${name}_test PRIVATE ../src/device ../src/server)
+    target_link_libraries(${name}_test PRIVATE VoiceKit::server Threads::Threads)
+    add_test(NAME ${name} COMMAND ${name}_test)
+endforeach()
+target_link_libraries(voice_bus_test PRIVATE VoiceKit::client)
+set_tests_properties(voice_bus PROPERTIES TIMEOUT 30)
+target_sources(echo_null_test PRIVATE ../src/device/echo_null_beamformer.cpp)
+target_sources(speech_split_test PRIVATE ../src/device/speech_split.cpp)
+add_executable(test_service ../apps/voicekitd.cpp)
+target_include_directories(test_service PRIVATE .)
+target_compile_definitions(test_service PRIVATE VK_TEST_DEVICE VK_API_SCRIPT="${PROJECT_SOURCE_DIR}/src/server/api.py")
+target_link_libraries(test_service PRIVATE VoiceKit::server)
+add_test(NAME service COMMAND ${CMAKE_COMMAND} -E env VOICEKITD=$<TARGET_FILE:test_service>
+    VOICEKIT_CLI=$<TARGET_FILE:voicekit-cli> ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_voicekit.py -v)
+set_tests_properties(service PROPERTIES TIMEOUT 120)
+
+# Optional native test. Recompile only for this executable, with a test duplex source.
+if(VOICEKIT_DEVICE AND VOICEKIT_REPLAY)
+    get_target_property(sources voicekit_device SOURCES)
+    list(TRANSFORM sources PREPEND "${PROJECT_SOURCE_DIR}/")
+    add_executable(session_replay session_replay.cpp ${sources})
+    target_compile_definitions(session_replay PRIVATE $<TARGET_PROPERTY:voicekit_device,COMPILE_DEFINITIONS>)
+    target_include_directories(session_replay SYSTEM PRIVATE $<TARGET_PROPERTY:voicekit_device,INCLUDE_DIRECTORIES>)
+    target_link_libraries(session_replay PRIVATE $<TARGET_PROPERTY:voicekit_device,LINK_LIBRARIES>)
+    if(TARGET webrtc_ap_ep)
+        add_dependencies(session_replay webrtc_ap_ep)
+    endif()
+endif()
+
+# Read the reference list directly from each SDK, independently of VoiceKit.
+if(VOICEKIT_NATIVE)
+    add_executable(presets_test presets_test.cpp)
+    target_include_directories(presets_test SYSTEM PRIVATE ${VK_asr_HEADERS} ${VK_tts_HEADERS}
+        ${VK_kws_HEADERS} ${VK_vad_HEADERS} ${VK_vp_HEADERS})
+    target_link_libraries(presets_test PRIVATE VoiceKit::core ${VK_asr_LIB} ${VK_tts_LIB}
+        ${VK_kws_LIB} ${VK_vad_LIB} ${VK_voiceprint_LIB} CURL::libcurl)
+    add_test(NAME presets COMMAND presets_test)
+endif()

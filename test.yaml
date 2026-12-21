@@ -1,0 +1,19 @@
+module: components/voice_kit
+
+tests:
+  - name: voicekit
+    description: Verify device protocol, speech scheduling, CLI and DSP on a host without models.
+    category: functional
+    scopes: [pr]
+    timeout_s: 240
+    workdir: sdk
+    command: |
+      set -eu
+      build=$(mktemp -d)
+      trap 'rm -rf "$build"' EXIT
+      cmake -S components/voice_kit -B "$build" -DVOICEKIT_NATIVE=OFF -DBUILD_TESTING=ON
+      cmake --build "$build" -j4
+      ctest --test-dir "$build" --output-on-failure
+      cmake --install "$build" --prefix "$build/install"
+      "$build/install/bin/voicekit-cli" asr info
+      "$build/install/bin/voicekitd" --check --config components/voice_kit/configs/gateway.json

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+if [ "$1" = configure ]; then
+    getent group voicekit >/dev/null || addgroup --system voicekit
+    getent passwd voicekit >/dev/null || adduser --system --ingroup voicekit --home /var/lib/voicekit --no-create-home voicekit
+    install -d -m 0750 -o root -g voicekit /etc/voicekit
+    if [ ! -e /etc/voicekit/voicekit.json ]; then
+        install -m 0640 -o root -g voicekit /usr/share/voicekit/local.json /etc/voicekit/voicekit.json
+    fi
+fi
+
+#DEBHELPER#
