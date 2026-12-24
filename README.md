@@ -224,21 +224,21 @@ WebSocket 连接 `/v1/voice/stream`。发送 `{"type":"start","mode":"transcribe
 
 ## 在 Robotics SDK 中编译
 
-在 K3 的 Robotics 工作区根目录运行以下命令。使用精简同步时，manifest 选择 `core,voicekit` 这两个组即可。
+在 K3 的 Robotics 工作区根目录运行以下命令，无需执行 `lunch`。使用精简同步时，manifest 选择 `core,voicekit` 这两个组即可。
 
 ```sh
 source build/envsetup.sh
-lunch k3-com260-voicekit
-m -C
-output/staging/bin/voicekit-cli asr models
-output/staging/bin/voicekit-cli tts info --model matcha_zh_en
-```
-
-也可在 SDK 根目录执行 `source build/envsetup.sh`，然后运行以下命令。首次使用 `--with-deps` 编译音频及五个语音模型组件，后续只改 VoiceKit 时用 `mm` 即可。SDK 将头文件和库安装到 `output/staging`。构建只需要模型 SDK，模型权重在推理时加载。
-
-```sh
 cd components/voice_kit
 mm --with-deps
+```
+
+首次使用 `--with-deps` 编译音频及五个语音模型组件，后续只改 VoiceKit 时用 `mm` 即可。SDK 将头文件和库安装到 `output/staging`。构建只需要模型 SDK，模型权重在推理时加载。
+
+构建完成后，回到 SDK 根目录检查命令行工具。
+
+```sh
+output/staging/bin/voicekit-cli asr models
+output/staging/bin/voicekit-cli tts info --model matcha_zh_en
 ```
 
 在 K3 上，Robotics 模式默认启用本地推理和双工音频。可选的 DOA 需要额外同步 `multimedia` 组，先在 `components/multimedia/audio_process/doa` 执行 `mm --with-deps`，再回到 `components/voice_kit` 执行 `mm -DVOICEKIT_DOA=ON`。需要模型 SDK 的新功能时应重新编译对应组件和 VoiceKit，确保头文件与静态库版本一致。
